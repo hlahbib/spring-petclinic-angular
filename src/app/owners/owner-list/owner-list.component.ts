@@ -39,7 +39,7 @@ export class OwnerListComponent {
 
   private readonly search = signal({lastName: ''});
   // search term applied by the "Find Owner" button: changing it reloads the owners
-  private readonly searchTerm = signal('');
+  protected readonly searchTerm = signal('');
 
   private readonly ownersResource = rxResource({
     params: () => this.searchTerm(),
@@ -70,10 +70,11 @@ export class OwnerListComponent {
   }
 
   searchByLastName(lastName: string) {
-    if (lastName === this.searchTerm()) {
+    const term = lastName.trim();
+    if (term === this.searchTerm()) {
       this.ownersResource.reload();
     } else {
-      this.searchTerm.set(lastName);
+      this.searchTerm.set(term);
     }
   }
 }

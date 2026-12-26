@@ -35,7 +35,7 @@
     </form>
 
     @if (isOwnersDataReceived() && !owners()) {
-      <div>No owners with LastName starting with "{{searchForm.lastName().value()}}"</div>
+      <div>No owners with LastName starting with "{{searchTerm()}}"</div>
     }
     @if (owners(); as owners) {
       <div class="table-responsive" id="ownersTable" >
