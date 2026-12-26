@@ -22,6 +22,7 @@
 
 import {Component, computed, inject, linkedSignal, signal} from '@angular/core';
 import {rxResource} from '@angular/core/rxjs-interop';
+import {form, FormField, FormRoot, maxLength} from '@angular/forms/signals';
 import {Vet} from '../vet';
 import {VetService} from '../vet.service';
 import {Router} from '@angular/router';
@@ -30,22 +31,41 @@ import {resourceErrorMessage, valueOrDefault} from '../../utils/resource-utils';
 @Component({
     selector: 'app-vet-list',
     templateUrl: './vet-list.component.html',
-    styleUrls: ['./vet-list.component.css']
+    styleUrls: ['./vet-list.component.css'],
+    imports: [FormRoot, FormField]
 })
 export class VetListComponent {
   private vetService = inject(VetService);
   private router = inject(Router);
 
+  private readonly search = signal({name: ''});
+  private readonly searchTerm = signal('');
+
   private readonly vetsResource = rxResource({
-    stream: () => this.vetService.getVets(),
+    params: () => this.searchTerm(),
+    stream: ({params}) => params === ''
+      ? this.vetService.getVets()
+      : this.vetService.searchVets(params),
+  });
+
+  protected readonly searchForm = form(this.search, path => maxLength(path.name, 80), {
+    submission: {
+      action: async () => {
+        this.searchByName(this.search().name);
+        return undefined;
+      }
+    }
   });
 
   // local copy so that deleted vets disappear without reloading the list
   readonly vets = linkedSignal(() => valueOrDefault(this.vetsResource, [] as Vet[]));
   readonly isVetDataReceived = computed(() => !this.vetsResource.isLoading());
+  readonly noSearchResult = computed(() =>
+    !this.vetsResource.isLoading() && this.searchTerm() !== '' && this.vets().length === 0);
 
   private readonly deleteError = signal<string | null>(null);
   readonly errorMessage = computed(() => this.deleteError() ?? resourceErrorMessage(this.vetsResource));
+
 
   deleteVet(vet: Vet) {
     this.vetService.deleteVet(vet.id).subscribe({
@@ -60,6 +80,15 @@ export class VetListComponent {
 
   addVet() {
     this.router.navigate(['/vets/add']);
+  }
+
+  searchByName(name: string) {
+    const trimmedName = name.trim();
+    if (trimmedName === this.searchTerm()) {
+      this.vetsResource.reload();
+    } else {
+      this.searchTerm.set(trimmedName);
+    }
   }
 
   editVet(vet: Vet) {
