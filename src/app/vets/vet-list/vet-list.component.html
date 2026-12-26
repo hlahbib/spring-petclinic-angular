@@ -24,36 +24,54 @@
       <div class="alert alert-danger">{{ errorMessage() }}</div>
     }
 
-    <table id="vets" class="table table-striped">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Specialties</th>
-          <th></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (vet of vets(); track vet) {
+    <form id="search-vet-form" [formRoot]="searchForm">
+      <div class="row mb-3" id="nameGroup">
+        <label for="name" class="col-sm-2 col-form-label">Name</label>
+        <div class="col-sm-10">
+          <input class="form-control" size="30" id="name" [formField]="searchForm.name" />
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="offset-sm-2 col-sm-10">
+          <button type="submit" class="btn btn-secondary">Find Vets</button>
+        </div>
+      </div>
+    </form>
+
+    @if (noSearchResult()) {
+      <div>aucun vétérinaire ne correspond</div>
+    } @else {
+      <table id="vets" class="table table-striped">
+        <thead>
           <tr>
-            <td>
-              {{ vet.firstName }} {{ vet.lastName }}
-            </td>
-            <td>
-              @for (spec of vet.specialties; track spec) {
-                <div>
-                  {{ spec.name }}
-                </div>
-              }
-            </td>
-            <td>
-              <button class="btn btn-secondary" (click)="editVet(vet)">Edit Vet</button>
-              <button class="btn btn-secondary" (click)="deleteVet(vet)">Delete Vet</button>
-            </td>
+            <th>Name</th>
+            <th>Specialties</th>
+            <th></th>
+            <th></th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (vet of vets(); track vet) {
+            <tr>
+              <td>
+                {{ vet.firstName }} {{ vet.lastName }}
+              </td>
+              <td>
+                @for (spec of vet.specialties; track spec) {
+                  <div>
+                    {{ spec.name }}
+                  </div>
+                }
+              </td>
+              <td>
+                <button class="btn btn-secondary" (click)="editVet(vet)">Edit Vet</button>
+                <button class="btn btn-secondary" (click)="deleteVet(vet)">Delete Vet</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
     <div>
       @if (isVetDataReceived()) {
         <button class="btn btn-secondary" (click)="gotoHome()">Home</button>

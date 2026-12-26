@@ -24,7 +24,7 @@ import { Injectable, inject } from '@angular/core';
 import {environment} from '../../environments/environment';
 import {Observable} from 'rxjs';
 import {Vet} from './vet';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {HandleError, HttpErrorHandler} from '../error.service';
 import {catchError} from 'rxjs/operators';
 
@@ -49,6 +49,17 @@ export class VetService {
     return this.http.get<Vet[]>(this.entityUrl)
       .pipe(
         catchError(this.handlerError('getVets', []))
+      );
+  }
+
+  searchVets(name: string): Observable<Vet[]> {
+    const trimmedName = name?.trim();
+    const options = trimmedName
+      ? {params: new HttpParams().set('name', trimmedName)}
+      : undefined;
+    return this.http.get<Vet[]>(this.entityUrl, options)
+      .pipe(
+        catchError(this.handlerError('searchVets', []))
       );
   }
 
