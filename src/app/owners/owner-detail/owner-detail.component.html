@@ -54,10 +54,20 @@
 
     <h2 class="mt-5">Pets and Visits</h2>
 
-    @for (pet of owner().pets; track pet.id) {
+    <input type="search" class="form-control mb-2" [value]="filterText()"
+           (input)="filterText.set($any($event.target).value)"
+           aria-label="Filter pets by name" placeholder="Filter pets by name">
+
+    @for (pet of filteredPets(); track pet.id) {
       <app-pet-list [pet]="pet" />
     } @empty {
-      <p class="text-secondary mb-0">This owner has no pets yet.</p>
+      @if (!hasPets()) {
+        <p class="text-secondary mb-0">This owner has no pets yet.</p>
+      }
+    }
+
+    @if (showNoResult()) {
+      <p class="text-secondary mb-0">Aucun résultat</p>
     }
   </div>
 </div>

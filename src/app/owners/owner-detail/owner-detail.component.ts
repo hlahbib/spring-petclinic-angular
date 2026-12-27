@@ -20,7 +20,7 @@
  * @author Vitaliy Fedoriv
  */
 
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {OwnerService} from '../owner.service';
 import {Router} from '@angular/router';
@@ -51,6 +51,17 @@ export class OwnerDetailComponent {
 
   protected readonly owner = computed(() => valueOrDefault(this.ownerResource, this.emptyOwner));
   protected readonly errorMessage = computed(() => resourceErrorMessage(this.ownerResource));
+
+  protected readonly filterText = signal('');
+  protected readonly normalizedFilter = computed(() => this.filterText().trim().toLowerCase());
+  protected readonly filteredPets = computed(() => {
+    const filter = this.normalizedFilter();
+    const pets = this.owner().pets ?? [];
+    return filter === '' ? pets : pets.filter(pet => (pet.name ?? '').toLowerCase().includes(filter));
+  });
+  protected readonly hasPets = computed(() => (this.owner().pets ?? []).length > 0);
+  protected readonly showNoResult = computed(() =>
+    this.hasPets() && this.normalizedFilter() !== '' && this.filteredPets().length === 0);
 
   gotoOwnersList() {
     this.router.navigate(['/owners']);
